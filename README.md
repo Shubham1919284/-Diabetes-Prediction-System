@@ -1,180 +1,106 @@
 # 🩺 Diabetes Prediction System
 
-**Machine Learning Classification Model**
+**Machine Learning Classification Model — SVM**
 
 ---
 
 ## 📌 Project Overview
 
-This project builds a **machine learning classification model** to predict whether a person is **diabetic or non-diabetic** based on medical diagnostic measurements.
-
-The model is trained using a **supervised learning approach**, where historical patient data is used to learn patterns associated with diabetes outcomes.
+A machine learning classification model that predicts whether a person is **diabetic or non-diabetic** based on medical diagnostic measurements, using a **Support Vector Machine (SVM)** trained on the PIMA Indians Diabetes dataset.
 
 ---
 
 ## 🎯 Objective
 
-* Predict the likelihood of diabetes using patient health parameters
-* Understand relationships between medical features and diabetes
-* Build a simple, interpretable, and deployable ML model
+- Predict diabetes likelihood from patient health parameters
+- Compare feature averages between diabetic and non-diabetic patients
+- Build a simple, deployable classification model
 
 ---
 
-## 📂 Dataset Description
+## 📂 Dataset
 
-The project uses the **PIMA Indians Diabetes Dataset**, which contains medical records of female patients.
+The **PIMA Indians Diabetes Dataset** — medical records of female patients.
 
-### 🔹 Features Used
+**Size:** 768 records · **Features:** 8 · **Class balance:** 500 non-diabetic, 268 diabetic
+
+### Features Used
 
 | Feature                  | Description                  |
-| ------------------------ | ---------------------------- |
-| Pregnancies              | Number of pregnancies        |
-| Glucose                  | Plasma glucose concentration |
-| BloodPressure            | Diastolic blood pressure     |
-| SkinThickness            | Triceps skin fold thickness  |
-| Insulin                  | 2-Hour serum insulin         |
-| BMI                      | Body Mass Index              |
-| DiabetesPedigreeFunction | Genetic influence            |
-| Age                      | Age of the patient           |
+| ------------------------ | ----------------------------- |
+| Pregnancies              | Number of pregnancies         |
+| Glucose                  | Plasma glucose concentration  |
+| BloodPressure             | Diastolic blood pressure      |
+| SkinThickness             | Triceps skin fold thickness   |
+| Insulin                  | 2-hour serum insulin          |
+| BMI                       | Body Mass Index               |
+| DiabetesPedigreeFunction  | Genetic influence              |
+| Age                       | Age of the patient            |
 
-### 🎯 Target Variable
-
-* **Outcome**
-
-  * `0` → Non-diabetic
-  * `1` → Diabetic
+**Target:** `Outcome` — `0` = Non-diabetic, `1` = Diabetic
 
 ---
 
 ## 🔧 Tech Stack
 
-* **Language:** Python
-* **Libraries:** NumPy, Pandas, Scikit-learn
-* **Model Type:** Classification
-* **Model Persistence:** Pickle
+- **Language:** Python
+- **Libraries:** NumPy, Pandas, Scikit-learn
+- **Model:** Support Vector Machine (linear kernel)
+- **Model Persistence:** Pickle
 
 ---
 
-## ⚙️ Data Loading & Exploration
+## 📊 Exploratory Data Analysis
 
-The dataset is loaded into a Pandas DataFrame for analysis.
-
-Key exploratory steps include:
-
-* Viewing sample records
-* Checking dataset shape
-* Understanding statistical distribution
-* Analyzing class balance
-
-These steps help ensure the dataset is suitable for training and identify potential data issues.
-
----
-
-## 📊 Exploratory Data Analysis (EDA)
-
-* Checked class distribution using `Outcome.value_counts()`
-* Compared feature averages for diabetic vs non-diabetic patients using `groupby()`
-
-This analysis helps identify **which features differ significantly between classes**, improving confidence in model learnability.
+- Checked class distribution (`Outcome.value_counts()`) — confirmed class imbalance (500 vs 268)
+- Compared feature averages across diabetic vs. non-diabetic groups using `groupby()` — diabetic patients showed notably higher average Glucose (141.3 vs 110.0) and Insulin (100.3 vs 68.8)
 
 ---
 
 ## 🧱 Data Preparation
 
-### Feature–Label Separation
-
-* **X:** All medical features
-* **Y:** Diabetes outcome
-
-This separation is required for supervised learning.
+- Separated features (`X`) from target label (`Y`)
+- Train-test split: **614 training / 154 testing** samples (80/20, stratified on Outcome to preserve class balance)
 
 ---
 
-### Train-Test Split
+## 🤖 Model Training & Results
 
-The dataset is split into:
+Trained an **SVM classifier with a linear kernel** (`sklearn.svm.SVC`).
 
-* **Training Data:** Model learning
-* **Testing Data:** Model evaluation
-
-This prevents data leakage and helps assess generalization performance.
-
----
-
-## 🤖 Model Training
-
-A **classification algorithm** is trained on the medical features to predict diabetes outcomes.
-
-### Why Classification?
-
-* The output is categorical (diabetic / non-diabetic)
-* Probability-based decision boundary is suitable for medical diagnosis
-
----
-
-## 📈 Model Evaluation
-
-The trained model is evaluated using accuracy on test data to measure prediction performance.
-
-This ensures:
-
-* The model is not memorizing data
-* Predictions generalize to unseen patients
+| Metric | Score |
+|---|---|
+| Training Accuracy | 78.34% |
+| **Test Accuracy** | **77.27%** |
 
 ---
 
 ## 🔍 Making Predictions
 
-New patient data is passed as input in numeric form.
+New patient data is passed as a NumPy array, reshaped for model compatibility, and classified as diabetic or non-diabetic by the trained model.
 
-### Prediction Flow:
+## 💾 Model Persistence
 
-1. Input data converted to NumPy array
-2. Reshaped for model compatibility
-3. Passed to trained model
-4. Output classified as diabetic or non-diabetic
-
----
-
-## 💾 Model Saving & Loading
-
-The trained model is saved using **Pickle**.
-
-### Why Pickle?
-
-* Lightweight
-* Easy to load
-* Suitable for deployment
-
-This allows the model to be reused without retraining.
-
----
-
-## 📈 Strengths of the Project
-
-* Uses real-world medical data
-* Clear supervised learning pipeline
-* Interpretable and explainable model
-* Ready for deployment or integration
+The trained model is saved with **Pickle** (`trained_model.sav`) so it can be reloaded and reused without retraining.
 
 ---
 
 ## ⚠️ Limitations
 
-* No feature scaling applied
-* No hyperparameter tuning
-* Accuracy-focused (no recall/precision analysis)
-* Assumes clean input data
+- No feature scaling applied (SVM is sensitive to feature magnitude — this likely caps achievable accuracy)
+- No hyperparameter tuning performed
+- Evaluated on accuracy only — no precision/recall/F1 or confusion matrix
+- Zero values in features like Insulin and SkinThickness (likely missing data encoded as 0) were not handled
 
 ---
 
 ## 🚀 Future Enhancements
 
-* Feature scaling and normalization
-* Try multiple classifiers (SVM, Random Forest)
-* Add confusion matrix and ROC-AUC
-* Deploy using Streamlit or Flask
-* Handle missing and zero-value data
+- Apply feature scaling/normalization (likely to improve SVM performance)
+- Handle zero-value entries as missing data rather than literal zeros
+- Add confusion matrix, precision, recall, and ROC-AUC for a fuller evaluation
+- Compare against other classifiers (Random Forest, Logistic Regression) to benchmark SVM's performance
+- Deploy as a Streamlit or Flask web app
 
 ---
 
@@ -183,7 +109,5 @@ This allows the model to be reused without retraining.
 **Shubham Kumar Jha**
 Final-Year B.Tech (Data Science)
 
-🔗 GitHub: [https://github.com/Shubham1919284](https://github.com/Shubham1919284)
-🔗 LinkedIn: [https://www.linkedin.com/in/shubham-kumar-jha-1a2b3c](https://www.linkedin.com/in/shubham-kumar-jha-1a2b3c)
-
----
+🔗 GitHub: [Shubham1919284](https://github.com/Shubham1919284)
+🔗 LinkedIn: [shubham-kumar-jha](https://www.linkedin.com/in/shubham-kumar-jha-1a2b3c)
